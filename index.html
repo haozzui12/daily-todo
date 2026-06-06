@@ -792,56 +792,52 @@
          </div>`
       : `<div class="action-btns">
            <button class="btn-icon" onclick="startEdit(${t.id})" title="수정">✎</button>
-     endar();
+           <span class="recurring-badge" onclick="toggleRecurring(${t.id})" title="매일 반복"
+             style="${t.recurring ? 'background:#2d2d2d;color:white;border-color:#2d2d2d' : ''}">↻</span>
+           <button class="btn-icon" onclick="remove(${t.id})" title="삭제">×</button>
+         </div>`;
+
+    return `
+      <div class="todo-item ${t.done ? 'done' : ''} p-${t.priority} ${t.carryover ? 'carryover' : ''} ${isEditing ? 'editing' : ''}" id="item-${t.id}">
+        <div class="checkbox" onclick="toggle(${t.id})">
+          <svg width="11" height="9" viewBox="0 0 11 9" fill="none">
+            <path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="priority-dot" style="background:${pColor}"
+          onclick="event.stopPropagation();openPicker(${t.id},this)" title="우선도 변경"></div>
+        ${t.carryover ? '<span class="carry-badge">이월</span>' : ''}
+        ${body}
+        ${actions}
+      </div>`;
   }
 
-  function renderCalendar() {
-    const today    = new Date();
-    const todayStr = dateKey(today);
-    const viewStr  = dateKey(dateFromOffset(viewOffset));
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
 
-    document.getElementById('calMonthLabel').textContent =
-      `${calYear}년 ${MONTHS[calMonth]}`;
+  // ── Calendar ──
+  let calYear, calMonth; // currently displayed month in calendar
 
-    const grid = document.getElementById('calGrid');
-    // Day-of-week headers (일~토)
-    const dows = ['일','월','화','수','목','금','토'];
-    let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+  function openCalendar() {
+    const v = dateFromOffset(viewOffset);
+    calYear  = v.getFullYear();
+    calMonth = v.getMonth();
+    renderCalendar();
+    document.getElementById('calOverlay').style.display = 'flex';
+  }
 
-    // First day of month
-    const first = new Date(calYear, calMonth, 1).getDay(); // 0=Sun
-    for (let i = 0; i < first; i++) html += `<div class="cal-day empty"></div>`;
+  function closeCalendar(e) {
+    if (!e || e.target === document.getElementById('calOverlay')) {
+      document.getElementById('calOverlay').style.display = 'none';
+    }
+  }
 
-    const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-    for (let d = 1; d <= daysInMonth; d++) {
-      const dt  = new Date(calYear, calMonth, d);
-      const key = dateKey(dt);
-      const dow = dt.getDay();
-      const isToday    = key === todayStr;
-      const isSelected = key === viewStr;
-      const isFuture   = key > todayStr;
-      const isSun = dow === 0, isSat = dow === 6;
-
-      // Dot indicators: check if any data stored for this day
-      const dayData = localStorage.getItem(`todos-${key}`);
-      let dotsHtml = '';
-      if (dayData) {
-        try {
-          const items = JSON.parse(dayData);
-          const total = items.length, done = items.filter(t => t.done).length;
-          if (total > 0) {
-            const dotColor = done === total ? '#b0aaa4' : '#2d2d2d';
-            dotsHtml = `<div class="cal-dots"><div class="cal-dot" style="background:${dotColor}"></div></div>`;
-          }
-        } catch {}
-      }
-
-      // offset from today
-      const msPerDay = 86400000;
-      const offset   = Math.round((dt - new Date(today.getFullYear(), today.getMonth(), today.getDate())) / msPerDay);
-
-      const cls = [
-        'cal-daendar();
+  function calShiftMonth(delta) {
+    calMonth += delta;
+    if (calMonth < 0)  { calMonth = 11; calYear--; }
+    if (calMonth > 11) { calMonth = 0;  calYear++; }
+    renderCalendar();
   }
 
   function renderCalendar() {
@@ -891,7 +887,7 @@
 
       const cls = [
         'cal-day',
-      isSun ? 'sun' : '',
+        isSun ? 'sun' : '',
         isSat ? 'sat' : '',
         isToday ? 'today' : '',
         isSelected ? 'selected' : '',
@@ -919,5 +915,5 @@
   render();
   setInterval(render, 60000);
 </script>
- </body>
- </html>
+</body>
+</html>

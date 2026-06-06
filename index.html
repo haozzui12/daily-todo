@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Daily Todo</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --bg: #f9f8f6;
+      --surface: #ffffff;
+      --border: #e8e6e1;
+      --text: #1a1a1a;
+      --muted: #9a9590;
+      --accent: #2d2d2d;
+      --done-text: #c0bdb8;
+      --tag-bg: #f0ede8;
+      --p-high: #e8453c;
+      --p-mid: #f0a500;
+      --p-low: #b0aaa4;
+      --carry: #7b6ef6;
+    }
+
+    body {
+      font-family: -apple-system, 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 16px 60px;
+    }
+
+    .container { max-width: 600px; margin: 0 auto; }
+
+    /* ââ Date nav ââ */
+    .date-nav {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .nav-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: none; border: 1.5px solid var(--border);
+      font-size: 16px; cursor: pointer; color: var(--muted);
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s; flex-shrink: 0;
+    }
+    .nav-btn:hover { background: var(--surface); color: var(--text); }
+    .nav-btn:disabled { opacity: 0.3; cursor: default; }
+    .date-center { text-align: center; flex: 1; }
+    .date-label { font-size: 13px; color: var(--muted); }
+    .today-badge {
+      display: inline-block; font-size: 11px; font-weight: 600;
+      background: var(--accent); color: white; padding: 1px 8px;
+      border-radius: 999px; margin-left: 6px; vertical-align: middle;
+    }
+    .btn-today {
+      font-size: 12px; color: var(--carry); background: none; border: none;
+      cursor: pointer; padding: 2px 6px; border-radius: 6px; margin-top: 4px;
+    }
+    .btn-today:hover { background: #ede9ff; }
+
+    /* ââ Header ââ */
+    .header { margin-bottom: 24px; }
+    .header h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 12px; }
+    .progress-row { display: flex; align-items: center; gap: 10px; }
+    .progress-bar-wrap { flex: 1; height: 4px; background: var(--border); border-radius: 9999px; overflow: hidden; }
+    .progress-bar { height: 100%; background: var(--accent); border-radius: 9999px; transition: width 0.4s ease; }
+    .progress-label { font-size: 12px; color: var(--muted); min-width: 38px; text-align: right; }
+
+    /* ââ Add form ââ */
+    .add-form {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 20px;
+    }
+    .add-form input[type="text"] {
+      width: 100%; padding: 10px 0; border: none; border-bottom: 1.5px solid var(--border);
+      font-size: 15px; background: transparent; color: var(--text);
+      outline: none; font-family: inherit; margin-bottom: 12px;
+    }
+    .add-form input[type="text"]:focus { border-bottom-color: var(--accent); }
+    .add-form input[type="text"]::placeholder { color: var(--muted); }
+    .add-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .add-meta input[type="time"],
+    .add-meta select {
+      padding: 7px 9px; border: 1.5px solid var(--border); border-radius: 8px;
+      font-size: 13px; background: var(--bg); color: var(--text);
+      outline: none; font-family: inherit; cursor: pointer;
+    }
+    .add-meta .spacer { flex: 1; }
+    .btn-add {
+      padding: 8px 20px; background: var(--accent); color: white;
+      border: none; border-radius: 8px; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: opacity 0.15s; white-space: nowrap;
+    }
+    .btn-add:hover { opacity: 0.8; }
+    .btn-add:active { opacity: 0.6; }
+
+    /* ââ Tabs ââ */
+    .tabs { display: flex; gap: 6px; margin-bottom: 18px; overflow-x: auto; padding-bottom: 2px; align-items: center; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 13px; border-radius: 999px; font-size: 12px; font-weight: 500;
+      cursor: pointer; border: 1.5px solid var(--border); background: transparent; color: var(--muted);
+      transition: all 0.15s; white-space: nowrap; flex-shrink: 0;
+    }
+    .tab.active { background: var(--accent); border-color: var(--accent); color: white; }
+    .tab-del {
+      font-size: 13px; line-height: 1; opacity: 0; transition: opacity 0.15s;
+      margin-right: -4px; border-radius: 50%; width: 14px; height: 14px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .tab:hover .tab-del { opacity: 0.6; }
+    .tab-del:hover { opacity: 1 !important; background: rgba(0,0,0,0.15); }
+    @media (max-width: 500px) { .tab-del { opacity: 0.5; } }
+
+    .btn-add-tab {
+      padding: 5px 11px; border-radius: 999px; font-size: 16px; font-weight: 400;
+      cursor: pointer; border: 1.5px dashed var(--border); background: transparent; color: var(--muted);
+      flex-shrink: 0; transition: all 0.15s; line-height: 1;
+    }
+    .btn-add-tab:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Inline category input */
+    .tab-input-wrap {
+      display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
+    }
+    .tab-input {
+      width: 80px; padding: 4px 8px; border-radius: 999px; font-size: 12px;
+      border: 1.5px solid var(--accent); outline: none; font-family: inherit;
+      background: var(--surface);
+    }
+
+    /* ââ Section label ââ */
+    .section-label {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: var(--muted);
+      text-transform: uppercase; margin-bottom: 6px; margin-top: 22px;
+    }
+
+    /* ââ Todo item ââ */
+    .todo-list { display: flex; flex-direction: column; gap: 2px; }
+
+    .todo-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 13px;
+      background: var(--surface); border-radius: 10px;
+      border: 1.5px solid transparent;
+      border-left-width: 3px;
+      transition: border-color 0.15s, opacity 0.2s;
+      position: relative;
+    }
+    .todo-item:hover { border-color: var(--border); border-left-width: 3px; }
+    .todo-item.done { opacity: 0.42; }
+    .todo-item.p-high { border-left-color: var(--p-high) !important; }
+    .todo-item.p-mid  { border-left-color: var(--p-mid)  !important; }
+    .todo-item.p-low  { border-left-color: var(--p-low)  !important; }
+    .todo-item.carryover { background: #faf8ff; }
+
+    .checkbox {
+      width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0; transition: all 0.15s;
+    }
+    .todo-item.done .checkbox { background: var(--accent); border-color: var(--accent); }
+    .checkbox svg { display: none; }
+    .todo-item.done .checkbox svg { display: block; }
+
+    .priority-dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+      cursor: pointer; transition: transform 0.15s;
+    }
+    .priority-dot:hover { transform: scale(1.5); }
+
+    .carry-badge {
+      font-size: 10px; padding: 1px 6px; border-radius: 999px;
+      background: #ede9ff; color: var(--carry); font-weight: 600; flex-shrink: 0;
+    }
+
+    .item-body { flex: 1; min-width: 0; }
+    .item-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .time-chip {
+      font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums;
+      flex-shrink: 0; white-space: nowrap;
+    }
+    .time-chip.overdue { color: var(--p-high); font-weight: 600; }
+
+    .todo-text { font-size: 14px; line-height: 1.4; word-break: break-word; }
+    .todo-item.done .todo-text { text-decoration: line-through; color: var(--done-text); }
+
+    .todo-tag {
+      font-size: 11px; padding: 1px 7px; border-radius: 999px;
+      background: var(--tag-bg); color: var(--muted); font-weight: 500; flex-shrink: 0;
+    }
+
+    /* Edit mode */
+    .edit-input {
+      width: 100%; font-size: 14px; border: none;
+      border-bottom: 1.5px solid var(--accent); outline: none;
+      background: transparent; color: var(--text); padding: 0 2px; font-family: inherit;
+      margin-bottom: 6px;
+    }
+    .edit-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+    .edit-time {
+      font-size: 13px; border: none; border-bottom: 1.5px solid var(--border); outline: none;
+      background: transparent; color: var(--muted); font-family: inherit;
+    }
+    .edit-time:focus { border-bottom-color: var(--accent); }
+
+    /* Action buttons */
+    .action-btns {
+      display: flex; gap: 2px; flex-shrink: 0;
+      opacity: 0; transition: opacity 0.15s;
+    }
+    .todo-item:hover .action-btns,
+    .todo-item.editing .action-btns { opacity: 1; }
+    /* Always show on mobile */
+    @media (max-width: 500px) { .action-btns { opacity: 1; } }
+
+    .btn-icon {
+      background: none; border: none; cursor: pointer; color: var(--muted);
+      padding: 5px 6px; font-size: 14px; border-radius: 6px; transition: background 0.1s, color 0.1s;
+      line-height: 1;
+    }
+    .btn-icon:hover { background: var(--tag-bg); color: var(--text); }
+    .btn-icon:active { background: var(--border); }
+    .recurring-badge {
+      font-size: 10px; padding: 2px 7px; border-radius: 999px;
+      border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+      flex-shrink: 0; line-height: 1.4;
+    }
+
+    /* ââ Priority picker ââ */
+    .p-picker {
+      position: fixed; display: flex; flex-direction: column; gap: 2px;
+      background: white; border: 1.5px solid var(--border); border-radius: 10px; padding: 6px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.12); z-index: 300;
+    }
+    .p-picker button {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 12px; background: none; border: none;
+      cursor: pointer; border-radius: 6px; font-size: 13px; color: var(--text); transition: background 0.1s;
+    }
+    .p-picker button:hover { background: var(--tag-bg); }
+    .p-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    /* ââ Empty ââ */
+    .empty { text-align: center; padding: 36px 0; color: var(--muted); font-size: 14px; }
+
+    /* ââ Footer ââ */
+    .footer {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--border);
+    }
+    .btn-clear { font-size: 12px; color: var(--muted); background: none; border: none; cursor: pointer; padding: 4px 0; }
+    .btn-clear:hover { color: var(--text); }
+    .footer-note { font-size: 12px; color: var(--muted); }
+
+    /* ââ Past day banner ââ */
+    .past-banner {
+      background: #fff8e6; border: 1.5px solid #ffe4a0; border-radius: 10px;
+      padding: 10px 14px; font-size: 13px; color: #8a6800;
+      margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+    }
+
+    /* ââ Calendar popup ââ */
+    .cal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.3);
+      z-index: 400; display: flex; align-items: flex-start; justify-content: center;
+      padding-top: 80px;
+    }
+    .cal-popup {
+      background: var(--surface); border-radius: 16px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.18);
+      padding: 20px; width: 320px; max-width: calc(100vw - 32px);
+      animation: calIn 0.18s ease;
+    }
+    @keyframes calIn { from { opacity:0; transform: translateY(-10px); } to { opacity:1; transform:none; } }
+
+    .cal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .cal-month { font-size: 15px; font-weight: 700; }
+    .cal-nav { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 18px; padding: 4px 8px; border-radius: 6px; }
+    .cal-nav:hover { color: var(--text); background: var(--tag-bg); }
+
+    .cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; }
+    .cal-dow {
+      text-align: center; font-size: 11px; font-weight: 600; color: var(--muted);
+      padding: 4px 0; text-transform: uppercase;
+    }
+    .cal-dow:first-child { color: #e8453c; }
+    .cal-dow:last-child  { color: #5b9cf6; }
+
+    .cal-day {
+      aspect-ratio: 1; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; border-radius: 8px; cursor: pointer;
+      font-size: 13px; position: relative; transition: background 0.12s;
+      border: 1.5px solid transparent;
+    }
+    .cal-day:hover { background: var(--tag-bg); }
+    .cal-day.empty { cursor: default; }
+    .cal-day.today { border-color: var(--accent); font-weight: 700; }
+    .cal-day.selected { background: var(--accent); color: white; }
+    .cal-day.selected:hover { background: var(--accent); }
+    .cal-day.sun { color: #e8453c; }
+    .cal-day.sat { color: #5b9cf6; }
+    .cal-day.selected.sun,
+    .cal-day.selected.sat { color: white; }
+    .cal-day.future { opacity: 0.35; cursor: default; pointer-events: none; }
+
+    /* dot indicators for days with todos */
+    .cal-dots { display: flex; gap: 2px; margin-top: 2px; }
+    .cal-dot { width: 4px; height: 4px; border-radius: 50%; }
+
+    .cal-footer { margin-top: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .btn-cal-today {
+      font-size: 12px; font-weight: 600; color: var(--carry);
+      background: #ede9ff; border: none; border-radius: 8px; padding: 6px 14px; cursor: pointer;
+    }
+    .btn-cal-close {
+      font-size: 12px; color: var(--muted); background: none; border: none; cursor: pointer; padding: 6px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Date navigation -->
+  <div class="date-nav">
+    <button class="nav-btn" id="btnPrev" onclick="changeDay(-1)">â¹</button>
+    <div class="date-center">
+      <div class="date-label" id="dateLine" onclick="openCalendar()" style="cursor:pointer;user-select:none" title="í´ë¦­í´ì ë ì§ ì í"></div>
+      <button class="btn-today" id="btnGoToday" onclick="goToday()" style="display:none">ì¤ëë¡ ëìê°ê¸°</button>
+    </div>
+    <button class="nav-btn" id="btnNext" onclick="changeDay(1)">âº</button>
+  </div>
+
+  <div class="header">
+    <h1 id="greeting"></h1>
+    <div class="progress-row">
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progressBar" style="width:0%"></div>
+      </div>
+      <div class="progress-label" id="progressLabel">0 / 0</div>
+    </div>
+  </div>
+
+  <div id="pastBanner"></div>
+
+  <!-- Add form -->
+  <div class="add-form">
+    <input type="text" id="newTodo" placeholder="ì í ì¼ ì¶ê°..." maxlength="100">
+    <div class="add-meta">
+      <input type="time" id="newTime">
+      <select id="newTag"></select>
+      <select id="newPriority">
+        <option value="high">ð´ ëì</option>
+        <option value="mid" selected>ð¡ ë³´íµ</option>
+        <option value="low">âª ë®ì</option>
+      </select>
+      <div class="spacer"></div>
+      <button class="btn-add" onclick="addTodo()">ì¶ê°</button>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="btn-add-tab" id="btnAddTab" onclick="showTabInput()" title="ì¹´íê³ ë¦¬ ì¶ê°">+</button>
+  </div>
+  <div id="todoContainer"></div>
+
+  <div class="footer">
+    <button class="btn-clear" onclick="clearDone()">ìë£ í­ëª© ì­ì </button>
+    <span class="footer-note" id="footerNote"></span>
+  </div>
+</div>
+
+<!-- Calendar popup -->
+<div class="cal-overlay" id="calOverlay" style="display:none" onclick="closeCalendar(event)">
+  <div class="cal-popup" onclick="event.stopPropagation()">
+    <div class="cal-header">
+      <button class="cal-nav" onclick="calShiftMonth(-1)">â¹</button>
+      <span class="cal-month" id="calMonthLabel"></span>
+      <button class="cal-nav" onclick="calShiftMonth(1)">âº</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-footer">
+      <button class="btn-cal-today" onclick="goToday();closeCalendar()">ì¤ë</button>
+      <button class="btn-cal-close" onclick="closeCalendar()">ë«ê¸°</button>
+    </div>
+  </div>
+</div>
+
+<!-- Priority picker -->
+<div class="p-picker" id="pPicker" style="display:none">
+  <button onclick="setPriority('high')"><span class="p-dot" style="background:var(--p-high)"></span>ëì</button>
+  <button onclick="setPriority('mid')"><span class="p-dot" style="background:var(--p-mid)"></span>ë³´íµ</button>
+  <button onclick="setPriority('low')"><span class="p-dot" style="background:var(--p-low)"></span>ë®ì</button>
+</div>
+
+<script>
+  const DEFAULT_CATS = ['ì¼ì', 'ì´ë', 'ê³µë¶', 'ê±´ê°', 'ê¸°í'];
+  const PORDER = { high: 0, mid: 1, low: 2 };
+
+  // ââ Categories ââ
+  let categories = [];
+  function loadCategories() {
+    const raw = localStorage.getItem('categories');
+    if (raw) { try { categories = JSON.parse(raw); } catch { categories = [...DEFAULT_CATS]; } }
+    else { categories = [...DEFAULT_CATS]; }
+  }
+  function saveCategories() { localStorage.setItem('categories', JSON.stringify(categories)); }
+
+  function showTabInput() {
+    const wrap = document.createElement('div');
+    wrap.className = 'tab-input-wrap';
+    wrap.id = 'tabInputWrap';
+    wrap.innerHTML = `<input class="tab-input" id="tabInput" placeholder="ì¹´íê³ ë¦¬ëª" maxlength="10">
+      <button class="btn-icon" onclick="commitTabInput()" style="opacity:1">â</button>
+      <button class="btn-icon" onclick="cancelTabInput()" style="opacity:1">â</button>`;
+    const addBtn = document.getElementById('btnAddTab');
+    addBtn.style.display = 'none';
+    addBtn.parentNode.insertBefore(wrap, addBtn);
+    const inp = document.getElementById('tabInput');
+    inp.focus();
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter') commitTabInput();
+      if (e.key === 'Escape') cancelTabInput();
+    });
+  }
+
+  function commitTabInput() {
+    const val = (document.getElementById('tabInput')?.value || '').trim();
+    if (val && !categories.includes(val)) {
+      categories.push(val);
+      saveCategories();
+      activeTag = val;
+    }
+    cancelTabInput();
+  }
+
+  function cancelTabInput() {
+    document.getElementById('tabInputWrap')?.remove();
+    document.getElementById('btnAddTab').style.display = '';
+    render();
+  }
+
+  function deleteCategory(cat) {
+    const inUse = todos.some(t => t.tag === cat);
+    if (inUse && !confirm(`"${cat}" ì¹´íê³ ë¦¬ì í ì¼ì´ ìì´ì. ì­ì íë©´ í´ë¹ í­ëª©ì "ê¸°í"ë¡ ì´ëë¼ì. ê³ìí ê¹ì?`)) return;
+    todos.forEach(t => { if (t.tag === cat) t.tag = 'ê¸°í'; });
+    save();
+    categories = categories.filter(c => c !== cat);
+    saveCategories();
+    if (activeTag === cat) activeTag = 'ì ì²´';
+    render();
+  }
+  const DAYS   = ['ì¼ìì¼','ììì¼','íìì¼','ììì¼','ëª©ìì¼','ê¸ìì¼','í ìì¼'];
+  const MONTHS = ['1ì','2ì','3ì','4ì','5ì','6ì','7ì','8ì','9ì','10ì','11ì','12ì'];
+
+  let activeTag = 'ì ì²´';
+  let editingId = null;
+  let pickerTargetId = null;
+  let viewOffset = 0; // 0 = today, -1 = yesterday, etc.
+
+  // ââ Key helpers ââ
+  function dateFromOffset(offset) {
+    const d = new Date();
+    d.setDate(d.getDate() + offset);
+    return d;
+  }
+
+  function dateKey(d) {
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  function todayKey() { return dateKey(new Date()); }
+
+  function storageKey(offset) { return `todos-${dateKey(dateFromOffset(offset))}`; }
+
+  // ââ Load/save for a specific day ââ
+  function loadDay(offset) {
+    const key = storageKey(offset);
+    const raw = localStorage.getItem(key);
+    if (raw) {
+      try { return JSON.parse(raw); } catch {}
+    }
+    return null;
+  }
+
+  function saveDay(offset, data) {
+    localStorage.setItem(storageKey(offset), JSON.stringify(data));
+  }
+
+  // ââ Initialize today: carry unfinished from yesterday ââ
+  function initToday() {
+    const todayData = loadDay(0);
+    if (todayData !== null) return todayData; // already initialized
+
+    // First open of today: carry over yesterday's unfinished
+    const yesterday = loadDay(-1);
+    const carried = [];
+    if (yesterday) {
+      yesterday.filter(t => !t.done && !t.recurring).forEach(t => {
+        carried.push({ ...t, id: Date.now() + Math.random(), carryover: true, done: false });
+      });
+    }
+
+    // Also migrate from old single-key storage (backward compat)
+    const legacyRaw = localStorage.getItem('daily-todos');
+    let legacyTodos = [];
+    if (legacyRaw) {
+      try { legacyTodos = JSON.parse(legacyRaw); } catch {}
+    }
+
+    const base = legacyTodos.length > 0 ? legacyTodos.map(t => ({
+      ...t,
+      priority: t.priority || 'mid',
+      time: t.time || '',
+      carryover: false
+    })) : defaultTodos();
+
+    // Merge: add carried items that aren't already in base
+    const existingTexts = new Set(base.map(t => t.text));
+    carried.filter(t => !existingTexts.has(t.text)).forEach(t => base.push(t));
+
+    saveDay(0, base);
+    if (legacyRaw) localStorage.removeItem('daily-todos'); // migrate done
+    return base;
+  }
+
+  function defaultTodos() {
+    return [
+      { id: 1, text: 'ìì ë¯¼ì§',                        tag: 'ì¼ì', done: false, recurring: false, priority: 'high', time: '12:00', carryover: false },
+      { id: 2, text: 'ë²ë¸ë¤ì¼ì´í¬',                      tag: 'ì¼ì', done: true,  recurring: false, priority: 'mid',  time: '',      carryover: false },
+      { id: 3, text: 'ì íì´ë ê³ í°ìì',                 tag: 'ì¼ì', done: false, recurring: false, priority: 'high', time: '12:30', carryover: false },
+      { id: 4, text: 'ì°½ë¹ ì¦ë´ê¸°',                       tag: 'ì¼ì', done: false, recurring: false, priority: 'low',  time: '',      carryover: false },
+    ];
+  }
+
+  // Current view's todos (mutable)
+  let todos = [];
+
+  function loadView() {
+    if (viewOffset === 0) {
+      todos = initToday();
+    } else {
+      todos = loadDay(viewOffset) || [];
+    }
+  }
+
+  function save() { saveDay(viewOffset, todos); }
+
+  // ââ Navigation ââ
+  function changeDay(delta) {
+    editingId = null;
+    viewOffset += delta;
+    loadView();
+    render();
+  }
+
+  function goToday() {
+    editingId = null;
+    viewOffset = 0;
+    loadView();
+    render();
+  }
+
+  // ââ CRUD ââ
+  function addTodo() {
+    const input = document.getElementById('newTodo');
+    const text  = input.value.trim();
+    if (!text) return;
+    todos.push({
+      id: Date.now(),
+      text,
+      tag:      document.getElementById('newTag').value,
+      priority: document.getElementById('newPriority').value,
+      time:     document.getElementById('newTime').value || '',
+      done: false, recurring: false, carryover: false
+    });
+    input.value = '';
+    document.getElementById('newTime').value = '';
+    save(); render();
+  }
+
+  document.getElementById('newTodo').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addTodo();
+  });
+
+  function toggle(id) {
+    if (editingId === id) return;
+    const t = todos.find(t => t.id === id);
+    if (t) { t.done = !t.done; if (t.done) t.carryover = false; save(); render(); }
+  }
+
+  function remove(id)          { todos = todos.filter(t => t.id !== id); save(); render(); }
+  function toggleRecurring(id) { const t = todos.find(t => t.id === id); if(t){t.recurring=!t.recurring;save();render();} }
+  function clearDone()         { todos = todos.filter(t => !t.done); save(); render(); }
+
+  // ââ Edit ââ
+  function startEdit(id) {
+    editingId = id; render();
+    setTimeout(() => { const i = document.getElementById(`edit-${id}`); if(i){i.focus();i.select();} }, 10);
+  }
+
+  function commitEdit(id) {
+    const inp  = document.getElementById(`edit-${id}`);
+    const tInp = document.getElementById(`edit-time-${id}`);
+    const t    = todos.find(t => t.id === id);
+    if (t) {
+      if (inp && inp.value.trim()) t.text = inp.value.trim();
+      if (tInp) t.time = tInp.value || '';
+    }
+    editingId = null; save(); render();
+  }
+
+  function cancelEdit() { editingId = null; render(); }
+
+  // ââ Priority picker ââ
+  function openPicker(id, el) {
+    pickerTargetId = id;
+    const picker = document.getElementById('pPicker');
+    const rect   = el.getBoundingClientRect();
+    picker.style.display = 'flex';
+    picker.style.top  = (rect.bottom + 6) + 'px';
+    picker.style.left = Math.min(rect.left, window.innerWidth - 130) + 'px';
+  }
+
+  function setPriority(p) {
+    const t = todos.find(t => t.id === pickerTargetId);
+    if (t) { t.priority = p; save(); render(); }
+    closePicker();
+  }
+
+  function closePicker() { document.getElementById('pPicker').style.display = 'none'; pickerTargetId = null; }
+
+  document.addEventListener('click', e => {
+    if (document.getElementById('pPicker').style.display !== 'none'
+        && !document.getElementById('pPicker').contains(e.target)
+        && !e.target.closest('.priority-dot')) closePicker();
+  });
+
+  // ââ Sort ââ
+  function sortTodos(list) {
+    return list.slice().sort((a, b) => {
+      if (a.done !== b.done) return a.done ? 1 : -1;
+      const aT = a.time || '99:99', bT = b.time || '99:99';
+      if (aT !== bT) return aT < bT ? -1 : 1;
+      return PORDER[a.priority] - PORDER[b.priority];
+    });
+  }
+
+  // ââ Render ââ
+  function renderTabs() {
+    const allTags = ['ì ì²´', ...categories];
+    // Keep + button and any input wrap in place
+    const tabsEl = document.getElementById('tabs');
+    // Remove old tab buttons only
+    tabsEl.querySelectorAll('.tab').forEach(el => el.remove());
+    const addBtn = document.getElementById('btnAddTab');
+    allTags.forEach(tag => {
+      const btn = document.createElement('button');
+      btn.className = 'tab' + (activeTag === tag ? ' active' : '');
+      if (tag === 'ì ì²´') {
+        btn.textContent = tag;
+        btn.onclick = () => setTag(tag);
+      } else {
+        btn.innerHTML = `${escHtml(tag)}<span class="tab-del" onclick="event.stopPropagation();deleteCategory('${escHtml(tag)}')" title="ì­ì ">Ã</span>`;
+        btn.onclick = () => setTag(tag);
+      }
+      tabsEl.insertBefore(btn, addBtn);
+    });
+    // Update select options
+    const sel = document.getElementById('newTag');
+    if (sel) {
+      const cur = sel.value;
+      sel.innerHTML = categories.map(c => `<option value="${escHtml(c)}">${escHtml(c)}</option>`).join('');
+      if (categories.includes(cur)) sel.value = cur;
+    }
+  }
+
+  function setTag(tag) { activeTag = tag; render(); }
+
+  function nowTime() {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  }
+
+  function render() {
+    renderTabs();
+
+    const viewDate = dateFromOffset(viewOffset);
+    const isToday  = viewOffset === 0;
+    const isFuture = viewOffset > 0;
+
+    // Date label
+    const dateStr = `${viewDate.getFullYear()}ë ${MONTHS[viewDate.getMonth()]} ${viewDate.getDate()}ì¼ ${DAYS[viewDate.getDay()]}`;
+    document.getElementById('dateLine').innerHTML = isToday
+      ? `${dateStr} <span class="today-badge">ì¤ë</span>`
+      : dateStr;
+
+    document.getElementById('btnGoToday').style.display = isToday ? 'none' : 'inline-block';
+    document.getElementById('btnNext').disabled = isToday; // can't go past today
+
+    const h = new Date().getHours();
+    document.getElementById('greeting').textContent =
+      !isToday ? `${Math.abs(viewOffset)}ì¼ ${viewOffset < 0 ? 'ì ' : 'í'}` :
+      h < 12   ? 'ì¢ì ìì¹¨ì´ìì âï¸' :
+      h < 18   ? 'ì¤ëë íì´í!' : 'ìê³ íì´ì ð';
+
+    // Past banner
+    document.getElementById('pastBanner').innerHTML = isFuture
+      ? `<div class="past-banner">ð ë¯¸ë ë ì§ â ë¯¸ë¦¬ í ì¼ì ì¶ê°í´ë ì ìì´ì.</div>`
+      : viewOffset < 0
+        ? `<div class="past-banner">ð ${Math.abs(viewOffset)}ì¼ ì  ê¸°ë¡ì´ìì.</div>`
+        : '';
+
+    const base   = activeTag === 'ì ì²´' ? todos : todos.filter(t => t.tag === activeTag);
+    const sorted = sortTodos(base);
+    const pending = sorted.filter(t => !t.done);
+    const done    = sorted.filter(t => t.done);
+
+    const total = sorted.length, doneCount = done.length;
+    const pct   = total === 0 ? 0 : Math.round(doneCount / total * 100);
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = `${doneCount} / ${total}`;
+    document.getElementById('footerNote').textContent =
+      total === 0 ? '' : pct === 100 ? 'ð ìë£!' : `${pct}% ìë£`;
+
+    const carryovers  = pending.filter(t => t.carryover);
+    const regularPending = pending.filter(t => !t.carryover);
+
+    let html = '';
+    if (pending.length === 0 && done.length === 0) {
+      html = `<div class="empty">í ì¼ì ì¶ê°í´ë³´ì¸ì!</div>`;
+    } else {
+      if (carryovers.length > 0) {
+        html += `<div class="section-label">ì´ìë í ì¼ (${carryovers.length})</div><div class="todo-list">`;
+        carryovers.forEach(t => { html += todoHTML(t); });
+        html += '</div>';
+      }
+      if (regularPending.length > 0) {
+        html += `<div class="section-label">í  ì¼ (${regularPending.length})</div><div class="todo-list">`;
+        regularPending.forEach(t => { html += todoHTML(t); });
+        html += '</div>';
+      }
+      if (done.length > 0) {
+        html += `<div class="section-label">ìë£ (${done.length})</div><div class="todo-list">`;
+        done.forEach(t => { html += todoHTML(t); });
+        html += '</div>';
+      }
+    }
+    document.getElementById('todoContainer').innerHTML = html;
+  }
+
+  function todoHTML(t) {
+    const isEditing = editingId === t.id;
+    const now = nowTime();
+    const isOverdue = t.time && !t.done && t.time < now && viewOffset === 0;
+    const pColor = { high: 'var(--p-high)', mid: 'var(--p-mid)', low: 'var(--p-low)' }[t.priority];
+
+    let body;
+    if (isEditing) {
+      body = `
+        <div class="item-body">
+          <input class="edit-input" id="edit-${t.id}" value="${escHtml(t.text)}"
+            onkeydown="if(event.key==='Enter')commitEdit(${t.id});if(event.key==='Escape')cancelEdit();"
+            onclick="event.stopPropagation()">
+          <div class="edit-row">
+            <span style="font-size:12px;color:var(--muted)">ìê°</span>
+            <input class="edit-time" type="time" id="edit-time-${t.id}" value="${t.time || ''}"
+              onkeydown="if(event.key==='Enter')commitEdit(${t.id})">
+          </div>
+        </div>`;
+    } else {
+      body = `
+        <div class="item-body">
+          <div class="item-top">
+            ${t.time ? `<span class="time-chip ${isOverdue ? 'overdue' : ''}">${t.time}</span>` : ''}
+            <span class="todo-text" ondblclick="startEdit(${t.id})" title="ëë¸í´ë¦­ì¼ë¡ ìì ">${escHtml(t.text)}</span>
+            <span class="todo-tag">${t.tag}</span>
+          </div>
+        </div>`;
+    }
+
+    const actions = isEditing
+      ? `<div class="action-btns">
+           <button class="btn-icon" onclick="commitEdit(${t.id})" title="ì ì¥">â</button>
+           <button class="btn-icon" onclick="cancelEdit()" title="ì·¨ì">â</button>
+         </div>`
+      : `<div class="action-btns">
+           <button class="btn-icon" onclick="startEdit(${t.id})" title="ìì ">â</button>
+           <span class="recurring-badge" onclick="toggleRecurring(${t.id})" title="ë§¤ì¼ ë°ë³µ"
+             style="${t.recurring ? 'background:#2d2d2d;color:white;border-color:#2d2d2d' : ''}">â»</span>
+           <button class="btn-icon" onclick="remove(${t.id})" title="ì­ì ">Ã</button>
+         </div>`;
+
+    return `
+      <div class="todo-item ${t.done ? 'done' : ''} p-${t.priority} ${t.carryover ? 'carryover' : ''} ${isEditing ? 'editing' : ''}" id="item-${t.id}">
+        <div class="checkbox" onclick="toggle(${t.id})">
+          <svg width="11" height="9" viewBox="0 0 11 9" fill="none">
+            <path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="priority-dot" style="background:${pColor}"
+          onclick="event.stopPropagation();openPicker(${t.id},this)" title="ì°ì ë ë³ê²½"></div>
+        ${t.carryover ? '<span class="carry-badge">ì´ì</span>' : ''}
+        ${body}
+        ${actions}
+      </div>`;
+  }
+
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ââ Calendar ââ
+  let calYear, calMonth; // currently displayed month in calendar
+
+  function openCalendar() {
+    const v = dateFromOffset(viewOffset);
+    calYear  = v.getFullYear();
+    calMonth = v.getMonth();
+    renderCalendar();
+    document.getElementById('calOverlay').style.display = 'flex';
+  }
+
+  function closeCalendar(e) {
+    if (!e || e.target === document.getElementById('calOverlay')) {
+      document.getElementById('calOverlay').style.display = 'none';
+    }
+  }
+
+  function calShiftMonth(delta) {
+    calMonth += delta;
+    if (calMonth < 0)  { calMonth = 11; calYear--; }
+    if (calMonth > 11) { calMonth = 0;  calYear++; }
+    renderCalendar();
+  }
+
+  function renderCalendar() {
+    const today    = new Date();
+    const todayStr = dateKey(today);
+    const viewStr  = dateKey(dateFromOffset(viewOffset));
+
+    document.getElementById('calMonthLabel').textContent =
+      `${calYear}ë ${MONTHS[calMonth]}`;
+
+    const grid = document.getElementById('calGrid');
+    // Day-of-week headers (ì¼~í )
+    const dows = ['ì¼','ì','í','ì','ëª©','ê¸','í '];
+    let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+
+    // First day of month
+    const first = new Date(calYear, calMonth, 1).getDay(); // 0=Sun
+    for (let i = 0; i < first; i++) html += `<div class="cal-day empty"></div>`;
+
+    const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dt  = new Date(calYear, calMonth, d);
+      const key = dateKey(dt);
+      const dow = dt.getDay();
+      const isToday    = key === todayStr;
+      const isSelected = key === viewStr;
+      const isFuture   = key > todayStr;
+      const isSun = dow === 0, isSat = dow === 6;
+
+      // Dot indicators: check if any data stored for this day
+      const dayData = localStorage.getItem(`todos-${key}`);
+      let dotsHtml = '';
+      if (dayData) {
+        try {
+          const items = JSON.parse(dayData);
+          const total = items.length, done = items.filter(t => t.done).length;
+          if (total > 0) {
+            const dotColor = done === total ? '#b0aaa4' : '#2d2d2d';
+            dotsHtml = `<div class="cal-dots"><div class="cal-dot" style="background:${dotColor}"></div></div>`;
+          }
+        } catch {}
+      }
+
+      // offset from today
+      const msPerDay = 86400000;
+      const offset   = Math.round((dt - new Date(today.getFullYear(), today.getMonth(), today.getDate())) / msPerDay);
+
+      const cls = [
+        'cal-day',
+        isSun ? 'sun' : '',
+        isSat ? 'sat' : '',
+        isToday ? 'today' : '',
+        isSelected ? 'selected' : '',
+        isFuture ? 'future' : ''
+      ].filter(Boolean).join(' ');
+
+      const click = isFuture ? '' : `onclick="jumpToDay(${offset})"`;
+      html += `<div class="${cls}" ${click}>${d}${dotsHtml}</div>`;
+    }
+
+    grid.innerHTML = html;
+  }
+
+  function jumpToDay(offset) {
+    editingId  = null;
+    viewOffset = offset;
+    loadView();
+    render();
+    document.getElementById('calOverlay').style.display = 'none';
+  }
+
+  // Init
+  loadCategories();
+  loadView();
+  render();
+  setInterval(render, 60000);
+</script>
+</body>
+</html>

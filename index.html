@@ -32,7 +32,7 @@
 
     .container { max-width: 600px; margin: 0 auto; }
 
-    /* ââ Date nav ââ */
+    /* ── Date nav ── */
     .date-nav {
       display: flex; align-items: center; justify-content: space-between;
       margin-bottom: 6px;
@@ -59,7 +59,7 @@
     }
     .btn-today:hover { background: #ede9ff; }
 
-    /* ââ Header ââ */
+    /* ── Header ── */
     .header { margin-bottom: 24px; }
     .header h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 12px; }
     .progress-row { display: flex; align-items: center; gap: 10px; }
@@ -67,7 +67,7 @@
     .progress-bar { height: 100%; background: var(--accent); border-radius: 9999px; transition: width 0.4s ease; }
     .progress-label { font-size: 12px; color: var(--muted); min-width: 38px; text-align: right; }
 
-    /* ââ Add form ââ */
+    /* ── Add form ── */
     .add-form {
       background: var(--surface); border: 1.5px solid var(--border);
       border-radius: 14px; padding: 14px; margin-bottom: 20px;
@@ -95,7 +95,7 @@
     .btn-add:hover { opacity: 0.8; }
     .btn-add:active { opacity: 0.6; }
 
-    /* ââ Tabs ââ */
+    /* ── Tabs ── */
     .tabs { display: flex; gap: 6px; margin-bottom: 18px; overflow-x: auto; padding-bottom: 2px; align-items: center; }
     .tabs::-webkit-scrollbar { display: none; }
     .tab {
@@ -131,13 +131,13 @@
       background: var(--surface);
     }
 
-    /* ââ Section label ââ */
+    /* ── Section label ── */
     .section-label {
       font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: var(--muted);
       text-transform: uppercase; margin-bottom: 6px; margin-top: 22px;
     }
 
-    /* ââ Todo item ââ */
+    /* ── Todo item ── */
     .todo-list { display: flex; flex-direction: column; gap: 2px; }
 
     .todo-item {
@@ -230,7 +230,7 @@
       flex-shrink: 0; line-height: 1.4;
     }
 
-    /* ââ Priority picker ââ */
+    /* ── Priority picker ── */
     .p-picker {
       position: fixed; display: flex; flex-direction: column; gap: 2px;
       background: white; border: 1.5px solid var(--border); border-radius: 10px; padding: 6px;
@@ -244,10 +244,10 @@
     .p-picker button:hover { background: var(--tag-bg); }
     .p-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 
-    /* ââ Empty ââ */
+    /* ── Empty ── */
     .empty { text-align: center; padding: 36px 0; color: var(--muted); font-size: 14px; }
 
-    /* ââ Footer ââ */
+    /* ── Footer ── */
     .footer {
       display: flex; justify-content: space-between; align-items: center;
       margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--border);
@@ -256,14 +256,14 @@
     .btn-clear:hover { color: var(--text); }
     .footer-note { font-size: 12px; color: var(--muted); }
 
-    /* ââ Past day banner ââ */
+    /* ── Past day banner ── */
     .past-banner {
       background: #fff8e6; border: 1.5px solid #ffe4a0; border-radius: 10px;
       padding: 10px 14px; font-size: 13px; color: #8a6800;
       margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
     }
 
-    /* ââ Calendar popup ââ */
+    /* ── Calendar popup ── */
     .cal-overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.3);
       z-index: 400; display: flex; align-items: flex-start; justify-content: center;
@@ -329,12 +329,12 @@
 
   <!-- Date navigation -->
   <div class="date-nav">
-    <button class="nav-btn" id="btnPrev" onclick="changeDay(-1)">â¹</button>
+    <button class="nav-btn" id="btnPrev" onclick="changeDay(-1)">‹</button>
     <div class="date-center">
-      <div class="date-label" id="dateLine" onclick="openCalendar()" style="cursor:pointer;user-select:none" title="í´ë¦­í´ì ë ì§ ì í"></div>
-      <button class="btn-today" id="btnGoToday" onclick="goToday()" style="display:none">ì¤ëë¡ ëìê°ê¸°</button>
+      <div class="date-label" id="dateLine" onclick="openCalendar()" style="cursor:pointer;user-select:none" title="클릭해서 날짜 선택"></div>
+      <button class="btn-today" id="btnGoToday" onclick="goToday()" style="display:none">오늘로 돌아가기</button>
     </div>
-    <button class="nav-btn" id="btnNext" onclick="changeDay(1)">âº</button>
+    <button class="nav-btn" id="btnNext" onclick="changeDay(1)">›</button>
   </div>
 
   <div class="header">
@@ -351,27 +351,27 @@
 
   <!-- Add form -->
   <div class="add-form">
-    <input type="text" id="newTodo" placeholder="ì í ì¼ ì¶ê°..." maxlength="100">
+    <input type="text" id="newTodo" placeholder="새 할일 추가..." maxlength="100">
     <div class="add-meta">
       <input type="time" id="newTime">
       <select id="newTag"></select>
       <select id="newPriority">
-        <option value="high">ð´ ëì</option>
-        <option value="mid" selected>ð¡ ë³´íµ</option>
-        <option value="low">âª ë®ì</option>
+        <option value="high">🔴 높음</option>
+        <option value="mid" selected>🟡 보통</option>
+        <option value="low">⚪ 낮음</option>
       </select>
       <div class="spacer"></div>
-      <button class="btn-add" onclick="addTodo()">ì¶ê°</button>
+      <button class="btn-add" onclick="addTodo()">추가</button>
     </div>
   </div>
 
   <div class="tabs" id="tabs">
-    <button class="btn-add-tab" id="btnAddTab" onclick="showTabInput()" title="ì¹´íê³ ë¦¬ ì¶ê°">+</button>
+    <button class="btn-add-tab" id="btnAddTab" onclick="showTabInput()" title="카테고리 추가">+</button>
   </div>
   <div id="todoContainer"></div>
 
   <div class="footer">
-    <button class="btn-clear" onclick="clearDone()">ìë£ í­ëª© ì­ì </button>
+    <button class="btn-clear" onclick="clearDone()">완료 항목 삭제</button>
     <span class="footer-note" id="footerNote"></span>
   </div>
 </div>
@@ -380,30 +380,30 @@
 <div class="cal-overlay" id="calOverlay" style="display:none" onclick="closeCalendar(event)">
   <div class="cal-popup" onclick="event.stopPropagation()">
     <div class="cal-header">
-      <button class="cal-nav" onclick="calShiftMonth(-1)">â¹</button>
+      <button class="cal-nav" onclick="calShiftMonth(-1)">‹</button>
       <span class="cal-month" id="calMonthLabel"></span>
-      <button class="cal-nav" onclick="calShiftMonth(1)">âº</button>
+      <button class="cal-nav" onclick="calShiftMonth(1)">›</button>
     </div>
     <div class="cal-grid" id="calGrid"></div>
     <div class="cal-footer">
-      <button class="btn-cal-today" onclick="goToday();closeCalendar()">ì¤ë</button>
-      <button class="btn-cal-close" onclick="closeCalendar()">ë«ê¸°</button>
+      <button class="btn-cal-today" onclick="goToday();closeCalendar()">오늘</button>
+      <button class="btn-cal-close" onclick="closeCalendar()">닫기</button>
     </div>
   </div>
 </div>
 
 <!-- Priority picker -->
 <div class="p-picker" id="pPicker" style="display:none">
-  <button onclick="setPriority('high')"><span class="p-dot" style="background:var(--p-high)"></span>ëì</button>
-  <button onclick="setPriority('mid')"><span class="p-dot" style="background:var(--p-mid)"></span>ë³´íµ</button>
-  <button onclick="setPriority('low')"><span class="p-dot" style="background:var(--p-low)"></span>ë®ì</button>
+  <button onclick="setPriority('high')"><span class="p-dot" style="background:var(--p-high)"></span>높음</button>
+  <button onclick="setPriority('mid')"><span class="p-dot" style="background:var(--p-mid)"></span>보통</button>
+  <button onclick="setPriority('low')"><span class="p-dot" style="background:var(--p-low)"></span>낮음</button>
 </div>
 
 <script>
-  const DEFAULT_CATS = ['ì¼ì', 'ì´ë', 'ê³µë¶', 'ê±´ê°', 'ê¸°í'];
+  const DEFAULT_CATS = ['일상', '운동', '공부', '건강', '기타'];
   const PORDER = { high: 0, mid: 1, low: 2 };
 
-  // ââ Categories ââ
+  // ── Categories ──
   let categories = [];
   function loadCategories() {
     const raw = localStorage.getItem('categories');
@@ -416,9 +416,9 @@
     const wrap = document.createElement('div');
     wrap.className = 'tab-input-wrap';
     wrap.id = 'tabInputWrap';
-    wrap.innerHTML = `<input class="tab-input" id="tabInput" placeholder="ì¹´íê³ ë¦¬ëª" maxlength="10">
-      <button class="btn-icon" onclick="commitTabInput()" style="opacity:1">â</button>
-      <button class="btn-icon" onclick="cancelTabInput()" style="opacity:1">â</button>`;
+    wrap.innerHTML = `<input class="tab-input" id="tabInput" placeholder="카테고리명" maxlength="10">
+      <button class="btn-icon" onclick="commitTabInput()" style="opacity:1">✓</button>
+      <button class="btn-icon" onclick="cancelTabInput()" style="opacity:1">✕</button>`;
     const addBtn = document.getElementById('btnAddTab');
     addBtn.style.display = 'none';
     addBtn.parentNode.insertBefore(wrap, addBtn);
@@ -448,23 +448,23 @@
 
   function deleteCategory(cat) {
     const inUse = todos.some(t => t.tag === cat);
-    if (inUse && !confirm(`"${cat}" ì¹´íê³ ë¦¬ì í ì¼ì´ ìì´ì. ì­ì íë©´ í´ë¹ í­ëª©ì "ê¸°í"ë¡ ì´ëë¼ì. ê³ìí ê¹ì?`)) return;
-    todos.forEach(t => { if (t.tag === cat) t.tag = 'ê¸°í'; });
+    if (inUse && !confirm(`"${cat}" 카테고리에 할일이 있어요. 삭제하면 해당 항목은 "기타"로 이동돼요. 계속할까요?`)) return;
+    todos.forEach(t => { if (t.tag === cat) t.tag = '기타'; });
     save();
     categories = categories.filter(c => c !== cat);
     saveCategories();
-    if (activeTag === cat) activeTag = 'ì ì²´';
+    if (activeTag === cat) activeTag = '전체';
     render();
   }
-  const DAYS   = ['ì¼ìì¼','ììì¼','íìì¼','ììì¼','ëª©ìì¼','ê¸ìì¼','í ìì¼'];
-  const MONTHS = ['1ì','2ì','3ì','4ì','5ì','6ì','7ì','8ì','9ì','10ì','11ì','12ì'];
+  const DAYS   = ['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
+  const MONTHS = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
 
-  let activeTag = 'ì ì²´';
+  let activeTag = '전체';
   let editingId = null;
   let pickerTargetId = null;
   let viewOffset = 0; // 0 = today, -1 = yesterday, etc.
 
-  // ââ Key helpers ââ
+  // ── Key helpers ──
   function dateFromOffset(offset) {
     const d = new Date();
     d.setDate(d.getDate() + offset);
@@ -479,7 +479,7 @@
 
   function storageKey(offset) { return `todos-${dateKey(dateFromOffset(offset))}`; }
 
-  // ââ Load/save for a specific day ââ
+  // ── Load/save for a specific day ──
   function loadDay(offset) {
     const key = storageKey(offset);
     const raw = localStorage.getItem(key);
@@ -493,7 +493,7 @@
     localStorage.setItem(storageKey(offset), JSON.stringify(data));
   }
 
-  // ââ Initialize today: carry unfinished from yesterday ââ
+  // ── Initialize today: carry unfinished from yesterday ──
   function initToday() {
     const todayData = loadDay(0);
     if (todayData !== null) return todayData; // already initialized
@@ -532,10 +532,10 @@
 
   function defaultTodos() {
     return [
-      { id: 1, text: 'ìì ë¯¼ì§',                        tag: 'ì¼ì', done: false, recurring: false, priority: 'high', time: '12:00', carryover: false },
-      { id: 2, text: 'ë²ë¸ë¤ì¼ì´í¬',                      tag: 'ì¼ì', done: true,  recurring: false, priority: 'mid',  time: '',      carryover: false },
-      { id: 3, text: 'ì íì´ë ê³ í°ìì',                 tag: 'ì¼ì', done: false, recurring: false, priority: 'high', time: '12:30', carryover: false },
-      { id: 4, text: 'ì°½ë¹ ì¦ë´ê¸°',                       tag: 'ì¼ì', done: false, recurring: false, priority: 'low',  time: '',      carryover: false },
+      { id: 1, text: '수업 민지',                        tag: '일상', done: false, recurring: false, priority: 'high', time: '12:00', carryover: false },
+      { id: 2, text: '버블네케이크',                      tag: '일상', done: true,  recurring: false, priority: 'mid',  time: '',      carryover: false },
+      { id: 3, text: '정현이랑 고터에서',                 tag: '일상', done: false, recurring: false, priority: 'high', time: '12:30', carryover: false },
+      { id: 4, text: '창비 즐내기',                       tag: '일상', done: false, recurring: false, priority: 'low',  time: '',      carryover: false },
     ];
   }
 
@@ -552,7 +552,7 @@
 
   function save() { saveDay(viewOffset, todos); }
 
-  // ââ Navigation ââ
+  // ── Navigation ──
   function changeDay(delta) {
     editingId = null;
     viewOffset += delta;
@@ -567,7 +567,7 @@
     render();
   }
 
-  // ââ CRUD ââ
+  // ── CRUD ──
   function addTodo() {
     const input = document.getElementById('newTodo');
     const text  = input.value.trim();
@@ -599,7 +599,7 @@
   function toggleRecurring(id) { const t = todos.find(t => t.id === id); if(t){t.recurring=!t.recurring;save();render();} }
   function clearDone()         { todos = todos.filter(t => !t.done); save(); render(); }
 
-  // ââ Edit ââ
+  // ── Edit ──
   function startEdit(id) {
     editingId = id; render();
     setTimeout(() => { const i = document.getElementById(`edit-${id}`); if(i){i.focus();i.select();} }, 10);
@@ -618,7 +618,7 @@
 
   function cancelEdit() { editingId = null; render(); }
 
-  // ââ Priority picker ââ
+  // ── Priority picker ──
   function openPicker(id, el) {
     pickerTargetId = id;
     const picker = document.getElementById('pPicker');
@@ -642,7 +642,7 @@
         && !e.target.closest('.priority-dot')) closePicker();
   });
 
-  // ââ Sort ââ
+  // ── Sort ──
   function sortTodos(list) {
     return list.slice().sort((a, b) => {
       if (a.done !== b.done) return a.done ? 1 : -1;
@@ -652,9 +652,9 @@
     });
   }
 
-  // ââ Render ââ
+  // ── Render ──
   function renderTabs() {
-    const allTags = ['ì ì²´', ...categories];
+    const allTags = ['전체', ...categories];
     // Keep + button and any input wrap in place
     const tabsEl = document.getElementById('tabs');
     // Remove old tab buttons only
@@ -663,11 +663,11 @@
     allTags.forEach(tag => {
       const btn = document.createElement('button');
       btn.className = 'tab' + (activeTag === tag ? ' active' : '');
-      if (tag === 'ì ì²´') {
+      if (tag === '전체') {
         btn.textContent = tag;
         btn.onclick = () => setTag(tag);
       } else {
-        btn.innerHTML = `${escHtml(tag)}<span class="tab-del" onclick="event.stopPropagation();deleteCategory('${escHtml(tag)}')" title="ì­ì ">Ã</span>`;
+        btn.innerHTML = `${escHtml(tag)}<span class="tab-del" onclick="event.stopPropagation();deleteCategory('${escHtml(tag)}')" title="삭제">×</span>`;
         btn.onclick = () => setTag(tag);
       }
       tabsEl.insertBefore(btn, addBtn);
@@ -696,9 +696,9 @@
     const isFuture = viewOffset > 0;
 
     // Date label
-    const dateStr = `${viewDate.getFullYear()}ë ${MONTHS[viewDate.getMonth()]} ${viewDate.getDate()}ì¼ ${DAYS[viewDate.getDay()]}`;
+    const dateStr = `${viewDate.getFullYear()}년 ${MONTHS[viewDate.getMonth()]} ${viewDate.getDate()}일 ${DAYS[viewDate.getDay()]}`;
     document.getElementById('dateLine').innerHTML = isToday
-      ? `${dateStr} <span class="today-badge">ì¤ë</span>`
+      ? `${dateStr} <span class="today-badge">오늘</span>`
       : dateStr;
 
     document.getElementById('btnGoToday').style.display = isToday ? 'none' : 'inline-block';
@@ -706,18 +706,18 @@
 
     const h = new Date().getHours();
     document.getElementById('greeting').textContent =
-      !isToday ? `${Math.abs(viewOffset)}ì¼ ${viewOffset < 0 ? 'ì ' : 'í'}` :
-      h < 12   ? 'ì¢ì ìì¹¨ì´ìì âï¸' :
-      h < 18   ? 'ì¤ëë íì´í!' : 'ìê³ íì´ì ð';
+      !isToday ? `${Math.abs(viewOffset)}일 ${viewOffset < 0 ? '전' : '후'}` :
+      h < 12   ? '좋은 아침이에요 ☀️' :
+      h < 18   ? '오늘도 화이팅!' : '수고했어요 🌙';
 
     // Past banner
     document.getElementById('pastBanner').innerHTML = isFuture
-      ? `<div class="past-banner">ð ë¯¸ë ë ì§ â ë¯¸ë¦¬ í ì¼ì ì¶ê°í´ë ì ìì´ì.</div>`
+      ? `<div class="past-banner">📅 미래 날짜 — 미리 할일을 추가해둘 수 있어요.</div>`
       : viewOffset < 0
-        ? `<div class="past-banner">ð ${Math.abs(viewOffset)}ì¼ ì  ê¸°ë¡ì´ìì.</div>`
+        ? `<div class="past-banner">📖 ${Math.abs(viewOffset)}일 전 기록이에요.</div>`
         : '';
 
-    const base   = activeTag === 'ì ì²´' ? todos : todos.filter(t => t.tag === activeTag);
+    const base   = activeTag === '전체' ? todos : todos.filter(t => t.tag === activeTag);
     const sorted = sortTodos(base);
     const pending = sorted.filter(t => !t.done);
     const done    = sorted.filter(t => t.done);
@@ -727,27 +727,27 @@
     document.getElementById('progressBar').style.width = pct + '%';
     document.getElementById('progressLabel').textContent = `${doneCount} / ${total}`;
     document.getElementById('footerNote').textContent =
-      total === 0 ? '' : pct === 100 ? 'ð ìë£!' : `${pct}% ìë£`;
+      total === 0 ? '' : pct === 100 ? '🎉 완료!' : `${pct}% 완료`;
 
     const carryovers  = pending.filter(t => t.carryover);
     const regularPending = pending.filter(t => !t.carryover);
 
     let html = '';
     if (pending.length === 0 && done.length === 0) {
-      html = `<div class="empty">í ì¼ì ì¶ê°í´ë³´ì¸ì!</div>`;
+      html = `<div class="empty">할일을 추가해보세요!</div>`;
     } else {
       if (carryovers.length > 0) {
-        html += `<div class="section-label">ì´ìë í ì¼ (${carryovers.length})</div><div class="todo-list">`;
+        html += `<div class="section-label">이월된 할일 (${carryovers.length})</div><div class="todo-list">`;
         carryovers.forEach(t => { html += todoHTML(t); });
         html += '</div>';
       }
       if (regularPending.length > 0) {
-        html += `<div class="section-label">í  ì¼ (${regularPending.length})</div><div class="todo-list">`;
+        html += `<div class="section-label">할 일 (${regularPending.length})</div><div class="todo-list">`;
         regularPending.forEach(t => { html += todoHTML(t); });
         html += '</div>';
       }
       if (done.length > 0) {
-        html += `<div class="section-label">ìë£ (${done.length})</div><div class="todo-list">`;
+        html += `<div class="section-label">완료 (${done.length})</div><div class="todo-list">`;
         done.forEach(t => { html += todoHTML(t); });
         html += '</div>';
       }
@@ -769,7 +769,7 @@
             onkeydown="if(event.key==='Enter')commitEdit(${t.id});if(event.key==='Escape')cancelEdit();"
             onclick="event.stopPropagation()">
           <div class="edit-row">
-            <span style="font-size:12px;color:var(--muted)">ìê°</span>
+            <span style="font-size:12px;color:var(--muted)">시간</span>
             <input class="edit-time" type="time" id="edit-time-${t.id}" value="${t.time || ''}"
               onkeydown="if(event.key==='Enter')commitEdit(${t.id})">
           </div>
@@ -779,7 +779,7 @@
         <div class="item-body">
           <div class="item-top">
             ${t.time ? `<span class="time-chip ${isOverdue ? 'overdue' : ''}">${t.time}</span>` : ''}
-            <span class="todo-text" ondblclick="startEdit(${t.id})" title="ëë¸í´ë¦­ì¼ë¡ ìì ">${escHtml(t.text)}</span>
+            <span class="todo-text" ondblclick="startEdit(${t.id})" title="더블클릭으로 수정">${escHtml(t.text)}</span>
             <span class="todo-tag">${t.tag}</span>
           </div>
         </div>`;
@@ -787,57 +787,12 @@
 
     const actions = isEditing
       ? `<div class="action-btns">
-           <button class="btn-icon" onclick="commitEdit(${t.id})" title="ì ì¥">â</button>
-           <button class="btn-icon" onclick="cancelEdit()" title="ì·¨ì">â</button>
+           <button class="btn-icon" onclick="commitEdit(${t.id})" title="저장">✓</button>
+           <button class="btn-icon" onclick="cancelEdit()" title="취소">✕</button>
          </div>`
       : `<div class="action-btns">
-           <button class="btn-icon" onclick="startEdit(${t.id})" title="ìì ">â</button>
-           <span class="recurring-badge" onclick="toggleRecurring(${t.id})" title="ë§¤ì¼ ë°ë³µ"
-             style="${t.recurring ? 'background:#2d2d2d;color:white;border-color:#2d2d2d' : ''}">â»</span>
-           <button class="btn-icon" onclick="remove(${t.id})" title="ì­ì ">Ã</button>
-         </div>`;
-
-    return `
-      <div class="todo-item ${t.done ? 'done' : ''} p-${t.priority} ${t.carryover ? 'carryover' : ''} ${isEditing ? 'editing' : ''}" id="item-${t.id}">
-        <div class="checkbox" onclick="toggle(${t.id})">
-          <svg width="11" height="9" viewBox="0 0 11 9" fill="none">
-            <path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <div class="priority-dot" style="background:${pColor}"
-          onclick="event.stopPropagation();openPicker(${t.id},this)" title="ì°ì ë ë³ê²½"></div>
-        ${t.carryover ? '<span class="carry-badge">ì´ì</span>' : ''}
-        ${body}
-        ${actions}
-      </div>`;
-  }
-
-  function escHtml(s) {
-    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  }
-
-  // ââ Calendar ââ
-  let calYear, calMonth; // currently displayed month in calendar
-
-  function openCalendar() {
-    const v = dateFromOffset(viewOffset);
-    calYear  = v.getFullYear();
-    calMonth = v.getMonth();
-    renderCalendar();
-    document.getElementById('calOverlay').style.display = 'flex';
-  }
-
-  function closeCalendar(e) {
-    if (!e || e.target === document.getElementById('calOverlay')) {
-      document.getElementById('calOverlay').style.display = 'none';
-    }
-  }
-
-  function calShiftMonth(delta) {
-    calMonth += delta;
-    if (calMonth < 0)  { calMonth = 11; calYear--; }
-    if (calMonth > 11) { calMonth = 0;  calYear++; }
-    renderCalendar();
+           <button class="btn-icon" onclick="startEdit(${t.id})" title="수정">✎</button>
+     endar();
   }
 
   function renderCalendar() {
@@ -846,11 +801,60 @@
     const viewStr  = dateKey(dateFromOffset(viewOffset));
 
     document.getElementById('calMonthLabel').textContent =
-      `${calYear}ë ${MONTHS[calMonth]}`;
+      `${calYear}년 ${MONTHS[calMonth]}`;
 
     const grid = document.getElementById('calGrid');
-    // Day-of-week headers (ì¼~í )
-    const dows = ['ì¼','ì','í','ì','ëª©','ê¸','í '];
+    // Day-of-week headers (일~토)
+    const dows = ['일','월','화','수','목','금','토'];
+    let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+
+    // First day of month
+    const first = new Date(calYear, calMonth, 1).getDay(); // 0=Sun
+    for (let i = 0; i < first; i++) html += `<div class="cal-day empty"></div>`;
+
+    const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dt  = new Date(calYear, calMonth, d);
+      const key = dateKey(dt);
+      const dow = dt.getDay();
+      const isToday    = key === todayStr;
+      const isSelected = key === viewStr;
+      const isFuture   = key > todayStr;
+      const isSun = dow === 0, isSat = dow === 6;
+
+      // Dot indicators: check if any data stored for this day
+      const dayData = localStorage.getItem(`todos-${key}`);
+      let dotsHtml = '';
+      if (dayData) {
+        try {
+          const items = JSON.parse(dayData);
+          const total = items.length, done = items.filter(t => t.done).length;
+          if (total > 0) {
+            const dotColor = done === total ? '#b0aaa4' : '#2d2d2d';
+            dotsHtml = `<div class="cal-dots"><div class="cal-dot" style="background:${dotColor}"></div></div>`;
+          }
+        } catch {}
+      }
+
+      // offset from today
+      const msPerDay = 86400000;
+      const offset   = Math.round((dt - new Date(today.getFullYear(), today.getMonth(), today.getDate())) / msPerDay);
+
+      const cls = [
+        'cal-daendar();
+  }
+
+  function renderCalendar() {
+    const today    = new Date();
+    const todayStr = dateKey(today);
+    const viewStr  = dateKey(dateFromOffset(viewOffset));
+
+    document.getElementById('calMonthLabel').textContent =
+      `${calYear}년 ${MONTHS[calMonth]}`;
+
+    const grid = document.getElementById('calGrid');
+    // Day-of-week headers (일~토)
+    const dows = ['일','월','화','수','목','금','토'];
     let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
 
     // First day of month
@@ -887,7 +891,7 @@
 
       const cls = [
         'cal-day',
-        isSun ? 'sun' : '',
+      isSun ? 'sun' : '',
         isSat ? 'sat' : '',
         isToday ? 'today' : '',
         isSelected ? 'selected' : '',
@@ -915,5 +919,5 @@
   render();
   setInterval(render, 60000);
 </script>
-</body>
-</html>
+ </body>
+ </html>
